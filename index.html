@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyage — A Journey Through the Solar System</title>
+<meta name="description" content="A scroll-driven 3D flight through the solar system, with a live orbital lab, mission notebook, and knowledge check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-DGK04CO1.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-g4vGbLuc.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<canvas id="static-stars" aria-hidden="true"></canvas>
+
+<div id="topbar">
+  <div class="logo">Voyage<span>.</span></div>
+  <div class="topbar-actions">
+    <button id="a11yToggle" class="pill-btn" aria-pressed="false">Text-first mode</button>
+    <button id="notebookOpenBtn" class="pill-btn" aria-haspopup="dialog">
+      Notebook <span id="notebookCount" class="count-badge">0</span>
+    </button>
+  </div>
+</div>
+
+<div id="trajectory" aria-hidden="true"><div class="fill"></div><div class="ship">&#9650;</div></div>
+
+<nav id="navdots" aria-label="Section navigation">
+  <button data-target="hero" class="active" aria-label="Hero"></button>
+  <button data-target="journey" aria-label="Solar system journey"></button>
+  <button data-target="timeline" aria-label="Mission timeline"></button>
+  <button data-target="lab" aria-label="Orbital lab"></button>
+  <button data-target="live" aria-label="Live data"></button>
+  <button data-target="quiz" aria-label="Quiz"></button>
+  <button data-target="stats" aria-label="Stats"></button>
+</nav>
+
+<main id="main-content">
+
+<!-- ================= HERO ================= -->
+<section id="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="content">
+    <div class="eyebrow">Mission Log &middot; Sol System Survey</div>
+    <h1>The universe doesn't<br><em>wait for permission.</em></h1>
+    <p>Scroll to fly a real trajectory through the solar system — from Mercury's molten dawn to Neptune's frozen dark, seven worlds, one continuous descent through the deep.</p>
+    <p class="hero-hint">Prefer reading over scrolling? Use <strong>Text-first mode</strong> in the top bar for a fully keyboard- and screen-reader-friendly version of this journey.</p>
+  </div>
+  <div id="scrollcue"><div class="line"></div>Scroll to launch</div>
+</section>
+
+<!-- ================= JOURNEY (3D mode) ================= -->
+<section id="journey" data-mode="3d">
+  <div id="journey-sticky">
+    <canvas id="journey-canvas" aria-hidden="true"></canvas>
+    <div class="journey-hud">
+      <div class="journey-title">Flight Path &middot; Live Telemetry</div>
+      <div id="planetPanelSlot"></div>
+      <div class="journey-progress-label" id="journeyProgressLabel">LOC 000 &middot; 0.00 AU</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOURNEY (accessible text-first mode) ================= -->
+<section id="journey-a11y" class="content-section" hidden>
+  <div class="section-head">
+    <div class="eyebrow">Flight Path &middot; Text Mode</div>
+    <h2>Seven worlds, in order.</h2>
+    <p>The same journey as the 3D flight above, in a linear, fully keyboard-navigable form. Use Tab or the Next/Previous buttons to move between planets.</p>
+  </div>
+  <div id="a11yPlanetList" class="a11y-planet-list"></div>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<section id="timeline" class="content-section">
+  <div class="section-head">
+    <div class="eyebrow">Flight Log</div>
+    <h2>Seven decades of leaving home.</h2>
+    <p>A short history of the missions that turned the solar system from a diagram in a textbook into a place we've actually been.</p>
+  </div>
+  <div class="rail" id="timelineRail"></div>
+</section>
+
+<!-- ================= ORBITAL LAB ================= -->
+<section id="lab" class="content-section">
+  <div class="section-head">
+    <div class="eyebrow">Orbital Lab</div>
+    <h2>Run your own simulation.</h2>
+    <p>A simplified top-down model of the inner and outer planets. Adjust simulation speed, toggle orbit paths, focus a single planet, or switch to Compare mode and pick two planets to see them side by side.</p>
+  </div>
+  <div class="lab-wrap">
+    <div id="lab-canvas-holder">
+      <canvas id="lab-canvas"></canvas>
+      <div class="lab-tooltip" id="labTooltip"></div>
+    </div>
+    <div class="lab-controls">
+      <h3>Simulation Controls</h3>
+      <div class="ctrl-row">
+        <label for="speedSlider">Simulation speed <span id="speedVal">1.0&times;</span></label>
+        <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="1"
+               aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
+      </div>
+      <div class="toggle-row">
+        <label for="orbitToggle" id="orbitToggleLabel">Show orbit paths</label>
+        <button class="switch on" id="orbitToggle" role="switch" aria-checked="true" aria-labelledby="orbitToggleLabel"></button>
+      </div>
+      <div class="toggle-row">
+        <label for="compareToggle" id="compareToggleLabel">Compare mode</label>
+        <button class="switch" id="compareToggle" role="switch" aria-checked="false" aria-labelledby="compareToggleLabel"></button>
+      </div>
+      <div class="ctrl-row" id="focusPickerRow">
+        <label id="focusPickerLabel">Focus planet</label>
+        <div class="planet-picker" id="planetPicker" role="group" aria-labelledby="focusPickerLabel"></div>
+      </div>
+      <div class="lab-fact" id="labFact">Select a planet above, or click one directly in the simulation, to read its telemetry here.</div>
+      <div class="lab-compare" id="labCompare" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LIVE DATA ================= -->
+<section id="live" class="content-section">
+  <div class="section-head">
+    <div class="eyebrow">Live From Orbit</div>
+    <h2>Real data, not just facts.</h2>
+    <p>Two small widgets pulling from public space-data APIs. If a request fails or is rate-limited, they fall back to a static value automatically — nothing here should ever show a broken state.</p>
+  </div>
+  <div class="live-grid">
+    <div class="live-card" id="apodCard">
+      <span class="tag">NASA &middot; Astronomy Picture of the Day</span>
+      <div class="live-card-body">Loading today's picture…</div>
+    </div>
+    <div class="live-card" id="issCard">
+      <span class="tag">Live &middot; ISS Position</span>
+      <div class="live-card-body">Locating station…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="content-section">
+  <div class="section-head">
+    <div class="eyebrow">Knowledge Check</div>
+    <h2>How much of this actually stuck?</h2>
+    <p>Eight quick questions pulled from what you just flew through. No wrong-answer wall — you can always retake it.</p>
+  </div>
+  <div id="quizRoot" class="quiz-root"></div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section id="stats" class="content-section">
+  <div class="section-head">
+    <div class="eyebrow">By The Numbers</div>
+    <h2>Scale is the hardest part to believe.</h2>
+    <p>A handful of figures that are easy to read and hard to actually picture.</p>
+  </div>
+  <div class="grid">
+    <div class="stat-card">
+      <div class="num"><span class="count" data-target="27600">0</span><span class="unit">km/h</span></div>
+      <div class="label">Orbital speed of the ISS</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><span class="count" data-target="24" data-decimals="1">0</span><span class="unit">bn km</span></div>
+      <div class="label">Voyager 1's approx. distance from Earth</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><span class="count" data-target="5800">0</span><span class="unit">+</span></div>
+      <div class="label">Confirmed exoplanets discovered so far</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><span class="count" data-target="600">0</span><span class="unit">+</span></div>
+      <div class="label">Humans who have flown to space, all-time</div>
+    </div>
+  </div>
+  <div class="stats-note">Figures are approximate and rounded for readability — several of them grow every year.</div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer id="site-footer">
+  <div class="cta">
+    <h2>The next launch window is always open.</h2>
+    <p>This page is a portfolio piece exploring scroll-driven 3D storytelling, adaptive performance, and accessible alternate experiences — every trajectory, orbit, and panel above responds to the same shared state in real time.</p>
+    <button class="footer-btn" id="backToLaunchBtn">&#8593; Back to launch</button>
+  </div>
+  <div class="footer-bottom">
+    <span>VOYAGE &mdash; SPACE EXPLORATION PORTFOLIO PROJECT</span>
+    <span>BUILT WITH THREE.JS, VITE &amp; CANVAS</span>
+  </div>
+</footer>
+
+<!-- ================= NOTEBOOK DRAWER ================= -->
+<div id="notebookDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="notebookTitle" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h3 id="notebookTitle">Mission Notebook</h3>
+      <button id="notebookCloseBtn" class="icon-btn" aria-label="Close notebook">&times;</button>
+    </div>
+    <div id="notebookList" class="notebook-list"></div>
+    <div class="drawer-footer">
+      <button id="notebookClearBtn" class="text-btn">Clear notebook</button>
+    </div>
+  </div>
+  <div class="drawer-scrim" id="notebookScrim"></div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
